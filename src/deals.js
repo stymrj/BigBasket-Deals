@@ -390,7 +390,7 @@
   const CSS = `
 :host{all:initial}
 *{box-sizing:border-box;margin:0}
-.app{--bg:#f4f6f2;--sf:#fff;--sf2:#eff2eb;--tx:#19221a;--mt:#535f55;--bd:#dde5da;--pr:#38651e;--pr2:#294c15;--onpr:#fff;--ac:#e8f0de;--on:#2c481c;--hd:#38651e;--ok:#127047;--hot:#b63532;
+.app{--bg:#f4f6f2;--sf:#fff;--sf2:#eff2eb;--tx:#19221a;--mt:#535f55;--bd:#dde5da;--pr:#38651e;--pr2:#294c15;--onpr:#fff;--ac:#4a7c14;--on:#2c481c;--hd:#38651e;--ok:#127047;--hot:#b63532;
  position:absolute;inset:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 .app.dark{--bg:#131a15;--sf:#1a231c;--sf2:#263128;--tx:#f0f4ed;--mt:#afbdb0;--bd:#38463a;--pr:#a8d285;--pr2:#c4eaaa;--onpr:#172513;--ac:#2b3e29;--on:#d9ebcc;--ok:#80d4a7;--hot:#ff8c86}
 button,input,select{font:inherit;color:inherit}
@@ -596,6 +596,11 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
  .facet select{padding:0 3px;font-size:11px}.quick{margin-top:9px}.quick-presets{margin:0;padding:0;border:0}
  .matches{padding:4px 7px;font-size:11px}
 }
+/* store skin */
+.app{--bg:#f5f7f0;--sf:#fff;--sf2:#eef4e4;--tx:#1d2415;--mt:#59634e;--bd:#dfe6d4;--pr:#4a7c14;--pr2:#3a6210;--ac:#4a7c14;--on:#fff;--ok:#127047;--hot:#c0392b;--sel:#edf6df;--hbg:#4a7c14;--htx:#fff;--hmt:#dceccb;--hib:rgba(255,255,255,.16);--mk:#ffd23f;--mkt:#2c3a12;--hsb:#ffd23f;--hsbt:#2c3a12}
+.app.dark{--bg:#121810;--sf:#1a2216;--sf2:#232e1d;--tx:#eef4e6;--mt:#a9b79a;--bd:#33402b;--pr:#a8d285;--pr2:#c4eaaa;--ac:#84c225;--on:#121810;--ok:#80d4a7;--hot:#ff8c86;--sel:#26361c;--hbg:#2f4f0c}
+header{background:var(--hbg);color:var(--htx);border-bottom:0;box-shadow:0 2px 8px rgba(0,0,0,.14)}header .logo small,header .flag{color:var(--hmt)}header .flag{background:var(--hib)}header .logo .mk{background:var(--mk);color:var(--mkt)}header .ib,header .hb{background:var(--hib);color:var(--htx);border-color:transparent}header .ib:hover,header .hb:hover{background:var(--hib);filter:brightness(1.15)}header .search input{background:#fff;color:#111;border-color:transparent}header .search input:focus{background:#fff;border-color:var(--hsb)}header .sb{background:var(--hsb);color:var(--hsbt)}header .dot{box-shadow:none}
+.card{border-radius:10px;border-top:3px solid #84c225}.btn,.sb{border-radius:8px}
 `;
   root.innerHTML = '<style>' + CSS + '</style><div class="app" id="app"></div>';
   const app = root.getElementById('app');
