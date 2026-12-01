@@ -601,6 +601,7 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
 .app.dark{--bg:#121810;--sf:#1a2216;--sf2:#232e1d;--tx:#eef4e6;--mt:#a9b79a;--bd:#33402b;--pr:#a8d285;--pr2:#c4eaaa;--ac:#84c225;--on:#121810;--ok:#80d4a7;--hot:#ff8c86;--sel:#26361c;--hbg:#2f4f0c}
 header{background:var(--hbg);color:var(--htx);border-bottom:0;box-shadow:0 2px 8px rgba(0,0,0,.14)}header .logo small,header .flag{color:var(--hmt)}header .flag{background:var(--hib)}header .logo .mk{background:var(--mk);color:var(--mkt)}header .ib,header .hb{background:var(--hib);color:var(--htx);border-color:transparent}header .ib:hover,header .hb:hover{background:var(--hib);filter:brightness(1.15)}header .search input{background:#fff;color:#111;border-color:transparent}header .search input:focus{background:#fff;border-color:var(--hsb)}header .sb{background:var(--hsb);color:var(--hsbt)}header .dot{box-shadow:none}
 .card{border-radius:10px;border-top:3px solid #84c225}.btn,.sb{border-radius:8px}
+header .search input::placeholder{color:#5f6368;opacity:1}
 `;
   root.innerHTML = '<style>' + CSS + '</style><div class="app" id="app"></div>';
   const app = root.getElementById('app');
