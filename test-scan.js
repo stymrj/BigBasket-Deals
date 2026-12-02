@@ -24,7 +24,7 @@ function browser(fetch, onDelay = () => {}, minDisc = 10) {
       onDelay(ms);
       return setTimeout(fn, ms === 15000 ? ms : 0);
     },
-    localStorage: { getItem: () => JSON.stringify({ v: 4, groups: ['fresh'], minDisc, depth: 3 }), setItem: noop },
+    localStorage: { getItem: () => JSON.stringify({ v: 4, groups: ['fresh'], minDisc, depth: 3, scanMode: 'deep' }), setItem: noop },
     location: { hostname: 'www.bigbasket.com' },
     render: noop, scheduleRender: noop, recordPrices: noop, notify: noop,
     toast: msg => toasts.push(msg), ingest: items => items.forEach(p => api.S.products.set(p.id, p))
