@@ -173,7 +173,7 @@ const renderApp = {
 };
 const empty = () => '';
 new Function('root', 'app', 'store', 'S', 'esc', 'PLATFORM', 'OFFSITE', 'ic', 'sideOpen', 'sidebar', 'mainView', 'drawer',
-  slice('  function render() {', '  let rq =', 'render focus') + '\nrender();'
+  "const BUILD = { version: '0.0.0' }, updateVersion = '';\n" + slice('  function render() {', '  let rq =', 'render focus') + '\nrender();'
 )(renderRoot, renderApp, { theme: 'light', list: { a: 2 }, tg: {} }, {}, esc, 'BigBasket', false, ic, false, empty, empty, empty);
 check('filters: a render restores focus to the replacement dropdown', renderRoot.activeElement === replacement);
 check('shopping list: header control has a name that includes item count', /<button[^>]+data-act="panel"[^>]+aria-label="Shopping list \(2 items\)"/.test(rendered));
