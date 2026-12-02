@@ -477,6 +477,7 @@ header{display:flex;align-items:center;gap:10px;padding:0 24px;height:66px;flex:
 .search input{width:100%;height:38px;border:1px solid var(--bd);border-radius:7px;padding:0 35px 0 37px;background:var(--bg);outline:0;font-size:13px}
 .search input:focus{background:var(--sf);border-color:var(--pr)}
 .search input::placeholder{color:var(--mt)}
+.fld::placeholder{color:inherit;opacity:.75}
 .search kbd{position:absolute;right:9px;color:var(--mt);background:var(--sf);border:1px solid var(--bd)}
 .sp{flex:1}
 .ib,.hb,.sb{height:37px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:13px;white-space:nowrap;position:relative;transition:background .15s}
