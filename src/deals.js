@@ -925,6 +925,7 @@ header .search input::placeholder{color:#5f6368;opacity:1}
   }
   const tgLine = p => `<b>${p.disc}% off</b> · ${esc(p.title.slice(0, 90))}\n${$inr(p.price)} <s>${$inr(p.mrp)}</s>${p.was ? ' · was ' + $inr(p.was) : ''}${p.url ? `\n<a href="${esc(p.url)}">Open on ${esc(PLATFORM)}</a>` : ''}`;
   async function notify() {
+    if (retired) return; // a replaced panel must not send alerts it cannot record
     if (OFFSITE || !store.tg.on || !tgReady()) return;
     const fav = new Set(store.favs), out = [];
     S.products.forEach(p => {
@@ -1111,6 +1112,7 @@ header .search input::placeholder{color:#5f6368;opacity:1}
   const api = {
     build: BUILD,
     destroy() {
+      save(); // flush anything debounced before the replacement reads storage
       retired = true;
       try { if (S.scanning && S.ctl) { S.ctl.stop = true; if (S.ctl.abort) S.ctl.abort(); } } catch (e) { /* scan already over */ }
       clearTimeout(rq); clearTimeout(tt);
