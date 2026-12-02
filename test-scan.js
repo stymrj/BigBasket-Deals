@@ -18,7 +18,7 @@ function browser(fetch, onDelay = () => {}, minDisc = 10) {
   const toasts = [];
   const noop = () => {};
   const scanner = src.slice(src.indexOf('  const $inr ='), src.indexOf('  // ───────────────────────── Filtering'));
-  const api = vm.runInNewContext(scanner + '; store.tg = { on: false }; ({ scan, stopScan, S })', {
+  const api = vm.runInNewContext('let retired = false;\n' + scanner + '; store.tg = { on: false }; ({ scan, stopScan, S })', {
     W: { fetch }, window: {}, AbortController, clearTimeout,
     setTimeout(fn, ms) {
       onDelay(ms);
