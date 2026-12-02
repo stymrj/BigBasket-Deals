@@ -469,6 +469,9 @@ header{display:flex;align-items:center;gap:10px;padding:0 24px;height:66px;flex:
 .logo small{display:flex;align-items:center;gap:6px;font-weight:600;font-size:11px;line-height:1.3;margin-top:3px;color:var(--mt)}
 .build-badge{display:inline-block;margin-left:7px;vertical-align:middle;background:var(--hib,var(--sf2));color:inherit;border-radius:99px;padding:2px 7px;font-size:10px;font-weight:700;line-height:1.3;white-space:nowrap}
 .update-banner{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--sf);color:var(--tx);border-bottom:1px solid var(--bd);font-size:12px;font-weight:650}.update-banner .btn{width:auto;height:30px;padding:0 12px;font-size:12px}
+.seg{display:inline-flex;background:var(--sf2);border-radius:10px;padding:3px}
+.seg button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;font-size:13px;font-weight:700;border-radius:8px;color:var(--mt)}
+.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .seg.modes{display:flex}.seg.modes button{flex:1;justify-content:center;height:36px}
 .scan-log summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mt);margin-top:8px}.scan-log div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:12px}.scan-log div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.scan-log div b{white-space:nowrap}.scan-log div small{flex-basis:100%;color:var(--hot)}.scan-log div.bad span{color:var(--hot)}
 .flag{font-size:10px;font-weight:800;background:var(--ac);color:var(--on);border-radius:4px;padding:0 6px;text-transform:uppercase}
