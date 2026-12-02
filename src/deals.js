@@ -1112,7 +1112,6 @@ header .search input::placeholder{color:#5f6368;opacity:1}
   const api = {
     build: BUILD,
     destroy() {
-      save(); // flush anything debounced before the replacement reads storage
       retired = true;
       try { if (S.scanning && S.ctl) { S.ctl.stop = true; if (S.ctl.abort) S.ctl.abort(); } } catch (e) { /* scan already over */ }
       clearTimeout(rq); clearTimeout(tt);
