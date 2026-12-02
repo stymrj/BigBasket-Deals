@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const BUILD = { version: '2.1.0' };
+  const BUILD = { version: '2.2.0' };
   const RELEASE_URL = 'https://satyamraj.in/BigBasket-Deals/';
   function isNewerVersion(candidate, current) {
     const valid = /^\d+\.\d+\.\d+$/;
@@ -247,13 +247,55 @@
 
   // ───────────────────────── Scanner ─────────────────────────
   function stopScan() { if (S.scanning) S.ctl.abort(); }
+  // Scan modes. Top discounts sweeps every category a couple of pages deep; Deep scan checks only the
+  // picked categories at the chosen depth. Both run through this store's own jobs and fetchPage.
+  const TOP_PAGES = 2;
+  const allGroups = () => GROUPS.map(g => g.id);
+  if (store.scanMode !== 'top' && store.scanMode !== 'deep') store.scanMode = store.groups.length === GROUPS.length ? 'top' : 'deep';
+  S.kw = '';
+  function scanPlan() {
+    const top = store.scanMode === 'top';
+    return { mode: store.scanMode, depth: top ? TOP_PAGES : store.depth, st: top ? Object.assign({}, store, { groups: allGroups() }) : store };
+  }
+  // Scan details: one row per category for the last scan.
+  const scanLog = [];
+  let scanInfo = null;
+  async function loggedFetch(job, page, ...rest) {
+    const name = String(job && job.name || 'Category');
+    let row = scanLog.find(r => r.name === name);
+    if (!row) scanLog.push(row = { name, pages: 0, items: 0, error: '' });
+    try {
+      const items = await P.fetchPage(job, page, ...rest);
+      row.pages = Math.max(row.pages, page); row.items += (items && items.length) || 0;
+      if (items && items.error) row.error = String(items.error);
+      return items;
+    } catch (e) { row.error = String((e && e.message) || e); throw e; }
+  }
+  function scanDetailsUI() {
+    if (!scanInfo) return '';
+    const bad = scanLog.filter(r => r.error).length;
+    return `<div><h4>${ic('info', 15)}Scan details</h4>
+  <p class="note">${scanInfo.mode === 'top' ? 'Top discounts' : 'Deep scan'} · up to ${scanInfo.depth} page${scanInfo.depth === 1 ? '' : 's'} each · ${scanLog.length} of ${scanInfo.jobs} categories checked${bad ? ' · ' + bad + ' with problems' : ''}</p>
+  <details class="scan-log"><summary>Pages and products per category</summary>${scanLog.map(r => `<div class="${r.error ? 'bad' : ''}"><span>${esc(r.name)}</span><b>${r.pages} pg · ${r.items}</b>${r.error ? `<small>${esc(r.error)}</small>` : ''}</div>`).join('') || '<p class="note">Nothing fetched yet.</p>'}</details></div>`;
+  }
+  function debugReport() {
+    return JSON.stringify({
+      tool: 'BigBasket Deals', version: BUILD.version, page: location.origin + location.pathname, userAgent: navigator.userAgent,
+      userscript: typeof GM_xmlhttpRequest === 'function', offsite: OFFSITE, time: new Date().toISOString(),
+      scan: scanInfo ? Object.assign({ scanning: S.scanning, done: S.done, total: S.total, errors: S.errors }, scanInfo) : null,
+      categories: scanLog,
+      settings: { scanMode: store.scanMode, groups: store.groups, depth: store.depth, minDisc: store.minDisc, maxPrice: store.maxPrice, sort: store.sort, stockOnly: !!store.stockOnly },
+      results: { products: S.products.size, shown: S.products.size ? filtered().length : 0, search: S.q, tab: S.tab }
+    }, null, 2);
+  }
   async function scan() {
     if (S.scanning) return;
     if (OFFSITE) { toast('Open ' + PLATFORM + ' to fetch live deals.'); return; }
     if (typeof captureUI === 'function') { autoScroll(); return; }
-    const jobs = P.jobs(store);
+    const plan = scanPlan(), jobs = P.jobs(plan.st);
     if (!jobs.length) { toast('Pick at least one category'); return; }
     blocked = false;
+    scanLog.length = 0; scanInfo = { mode: plan.mode, depth: plan.depth, jobs: jobs.length, started: new Date().toISOString() };
     S.scanning = true; S.ctl = new AbortController(); S.done = 0; S.errors = 0; S.total = jobs.length; S.startedAt = Date.now();
     S.diag = { ran: true, rateLimited: 0, emptyCats: [] };
     S.products.clear(); S.shown = 60; render();
@@ -263,8 +305,8 @@
     S.scanMinDisc = minDisc;
     const runJob = async job => {
       try {
-        for (let page = 1; page <= store.depth && !ctl.signal.aborted; page++) {
-          const items = await P.fetchPage(job, page, ctl, minDisc);
+        for (let page = 1; page <= plan.depth && !ctl.signal.aborted; page++) {
+          const items = await loggedFetch(job, page, ctl, minDisc);
           if (page === 1 && !items.length && S.diag) S.diag.emptyCats.push(job.g.name + ' › ' + job.name);
           const fresh = ingest(items);
           scheduleRender();
@@ -426,6 +468,8 @@ header{display:flex;align-items:center;gap:10px;padding:0 24px;height:66px;flex:
 .logo small{display:flex;align-items:center;gap:6px;font-weight:600;font-size:11px;line-height:1.3;margin-top:3px;color:var(--mt)}
 .build-badge{display:inline-block;margin-left:7px;vertical-align:middle;background:var(--hib,var(--sf2));color:inherit;border-radius:99px;padding:2px 7px;font-size:10px;font-weight:700;line-height:1.3;white-space:nowrap}
 .update-banner{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--sf);color:var(--tx);border-bottom:1px solid var(--bd);font-size:12px;font-weight:650}.update-banner .btn{width:auto;height:30px;padding:0 12px;font-size:12px}
+.seg.modes{display:flex}.seg.modes button{flex:1;justify-content:center;height:36px}
+.scan-log summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mt);margin-top:8px}.scan-log div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:12px}.scan-log div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.scan-log div b{white-space:nowrap}.scan-log div small{flex-basis:100%;color:var(--hot)}.scan-log div.bad span{color:var(--hot)}
 .flag{font-size:10px;font-weight:800;background:var(--ac);color:var(--on);border-radius:4px;padding:0 6px;text-transform:uppercase}
 .search{flex:1;max-width:540px;min-width:140px;position:relative;display:flex;align-items:center}
 .search .i{position:absolute;left:12px;color:var(--mt);pointer-events:none}
@@ -641,10 +685,18 @@ header .search input::placeholder{color:#5f6368;opacity:1}
   }
   // Asked before every scan: which categories, and how deep.
   function pickerUI() {
-    const n = store.groups.length;
+    const top = store.scanMode === 'top', n = top ? GROUPS.length : store.groups.length;
+    const modes = `<div class="seg modes" role="group" aria-label="Scan mode"><button class="${top ? 'on' : ''}" aria-pressed="${top}" data-act="mode" data-v="top">Top discounts</button><button class="${top ? '' : 'on'}" aria-pressed="${!top}" data-act="mode" data-v="deep">Deep scan</button></div>`;
+    if (top) return `<div class="scrim" data-act="pclose" style="z-index:6"></div><div class="picker" role="dialog" aria-label="Choose what to scan">
+ <div class="ph"><div><b>What should Hunter scan?</b><small>${esc(PLATFORM)} · quick sweep of every category</small></div><button class="ib soft" data-act="pclose" title="Close">${ic('x')}</button></div>
+ <div class="pb">${modes}
+  <p class="note" style="margin-top:12px">Checks all ${GROUPS.length} categories, ${TOP_PAGES} pages each, and ranks the biggest discounts first.</p>
+  <label class="row" style="margin-top:16px"><span>Only show products matching</span></label><input class="fld" data-in="kw" placeholder="Optional, e.g. a brand or product" value="${esc(S.kw)}" maxlength="60">
+  <p class="note" style="margin-top:4px">The keyword filters the results. Clear the search box to see everything.</p></div>
+ <div class="pf"><button class="btn ghost" data-act="pclose">Cancel</button><button class="btn" data-act="pstart">${ic('scan')}Scan top discounts</button></div></div>`;
     return `<div class="scrim" data-act="pclose" style="z-index:6"></div><div class="picker" role="dialog" aria-label="Choose what to scan">
  <div class="ph"><div><b>What should Hunter scan?</b><small>${esc(PLATFORM)} · pick one or more categories</small></div><button class="ib soft" data-act="pclose" title="Close">${ic('x')}</button></div>
- <div class="pb"><div class="chips">${GROUPS.map(groupChip).join('')}</div>
+ <div class="pb">${modes}<div class="chips" style="margin-top:12px">${GROUPS.map(groupChip).join('')}</div>
   <div class="row" style="margin-top:12px;justify-content:flex-start;gap:6px"><button class="chip" data-act="all">Select all</button><button class="chip" data-act="none">Clear</button></div>
   <label class="row" style="margin-top:20px"><span>Pages per category</span><b>${store.depth}</b></label><input type="range" min="1" max="5" value="${store.depth}" data-in="depth">
   <p class="note" style="margin-top:4px">More pages find more deals but take longer.</p></div>
@@ -691,7 +743,8 @@ header .search input::placeholder{color:#5f6368;opacity:1}
   <label class="row" style="margin-top:14px"><span>Max price</span><b>${store.maxPrice ? $inr(store.maxPrice) : 'Any'}</b></label><input type="range" min="0" max="2000" step="50" value="${store.maxPrice}" data-in="maxPrice">
   <label class="sw" style="margin-top:16px"><input type="checkbox" data-in="favOnly" ${S.favOnly ? 'checked' : ''}> Saved only</label>
   <label class="sw" style="margin-top:10px"><input type="checkbox" data-in="newOnly" ${S.newOnly ? 'checked' : ''}> New or price dropped</label></div>
- <div><h4>${ic('download', 15)}Export</h4><div class="chips"><button class="chip" data-act="csv">${ic('download', 14)}CSV</button><button class="chip" data-act="json">${ic('download', 14)}JSON</button><button class="chip" data-act="copyall">${ic('copy', 14)}Copy top 20</button><button class="chip" data-act="unhide">${ic('eyeoff', 14)}Unhide (${store.hidden.length})</button><button class="chip" data-act="selftest">${ic('check', 14)}Self-test</button></div>${S.selfTest ? `<p class="note" style="margin-top:10px">Self-test: ${S.selfTest.pass ? 'PASS' : 'FAIL'} — ${S.selfTest.got}/${S.selfTest.total} sample products parsed${S.selfTest.bad ? `, ${S.selfTest.bad} incomplete` : ''}.</p>` : ''}
+ ${scanDetailsUI()}
+ <div><h4>${ic('download', 15)}Export</h4><div class="chips"><button class="chip" data-act="csv">${ic('download', 14)}CSV</button><button class="chip" data-act="json">${ic('download', 14)}JSON</button><button class="chip" data-act="copyall">${ic('copy', 14)}Copy top 20</button><button class="chip" data-act="debug">${ic('copy', 14)}Debug report</button><button class="chip" data-act="unhide">${ic('eyeoff', 14)}Unhide (${store.hidden.length})</button><button class="chip" data-act="selftest">${ic('check', 14)}Self-test</button></div>${S.selfTest ? `<p class="note" style="margin-top:10px">Self-test: ${S.selfTest.pass ? 'PASS' : 'FAIL'} — ${S.selfTest.got}/${S.selfTest.total} sample products parsed${S.selfTest.bad ? `, ${S.selfTest.bad} incomplete` : ''}.</p>` : ''}
   <p class="note" style="margin-top:14px"><kbd>/</kbd> search &nbsp;<kbd>S</kbd> scan &nbsp;<kbd>Esc</kbd> close</p></div>
 </aside>`;
   }
@@ -954,6 +1007,7 @@ header .search input::placeholder{color:#5f6368;opacity:1}
   const reFilter = debounce(() => { S.shown = 60; render(); }, 150);
   root.addEventListener('input', e => {
     const k = e.target.dataset && e.target.dataset.in; if (!k) return;
+    if (k === 'kw') { S.kw = e.target.value; return; }
     if (k === 'q') { S.q = e.target.value; reFilter(); return; }
     if (P.locInput(k, e.target.value)) return;
     if (k === 'tgToken' || k === 'tgChat') { store.tg[k === 'tgToken' ? 'token' : 'chat'] = e.target.value.trim(); save(); return; }
@@ -961,6 +1015,7 @@ header .search input::placeholder{color:#5f6368;opacity:1}
   });
   root.addEventListener('change', e => {
     const k = e.target.dataset && e.target.dataset.in; if (!k) return;
+    if (k === 'kw') return;
     const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     if (k === 'tgOn' || k === 'tgDrops' || k === 'tgWatch') {
       store.tg[{ tgOn: 'on', tgDrops: 'drops', tgWatch: 'watch' }[k]] = v; save(); render();
@@ -990,7 +1045,12 @@ header .search input::placeholder{color:#5f6368;opacity:1}
       case 'all': store.groups = GROUPS.map(g => g.id); save(); render(); break;
       case 'none': store.groups = []; save(); render(); break;
       case 'scan': openPicker(); break;
-      case 'pstart': if (!store.groups.length) { toast('Pick at least one category'); break; } S.pick = false; render(); scan(); break;
+      case 'pstart':
+        if (store.scanMode !== 'top' && !store.groups.length) { toast('Pick at least one category'); break; }
+        if (store.scanMode === 'top' && S.kw.trim()) S.q = S.kw.trim();
+        S.pick = false; render(); scan(); break;
+      case 'mode': store.scanMode = el.dataset.v === 'deep' ? 'deep' : 'top'; save(); render(); break;
+      case 'debug': copy(debugReport(), 'Debug report copied'); break;
       case 'pclose': S.pick = false; render(); break;
       case 'stop': stopScan(); toast('Stopping…'); break;
       case 'autoscroll': if (typeof autoScroll === 'function') autoScroll(); break;
