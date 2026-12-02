@@ -251,7 +251,7 @@
   // picked categories at the chosen depth. Both run through this store's own jobs and fetchPage.
   const TOP_PAGES = 2;
   const allGroups = () => GROUPS.map(g => g.id);
-  if (store.scanMode !== 'top' && store.scanMode !== 'deep') store.scanMode = store.groups.length === GROUPS.length ? 'top' : 'deep';
+  if (store.scanMode !== 'top' && store.scanMode !== 'deep') store.scanMode = store.lastScan ? 'deep' : 'top'; // people who already scan keep their categories and depth
   S.kw = '';
   function scanPlan() {
     const top = store.scanMode === 'top';
@@ -706,7 +706,7 @@ header .search input::placeholder{color:#5f6368;opacity:1}
     if (OFFSITE) { toast('Open ' + PLATFORM + ' to fetch live deals.'); return; }
     if (typeof captureUI === 'function') { autoScroll(); return; }
     if (S.scanning) return;
-    sideOpen = false; S.pick = true; render();
+    sideOpen = false; S.kw = S.q; S.pick = true; render();
   }
   // Telegram setup, opened from the header.
   function tgModal() {
@@ -1048,7 +1048,7 @@ header .search input::placeholder{color:#5f6368;opacity:1}
       case 'scan': openPicker(); break;
       case 'pstart':
         if (store.scanMode !== 'top' && !store.groups.length) { toast('Pick at least one category'); break; }
-        if (store.scanMode === 'top' && S.kw.trim()) S.q = S.kw.trim();
+        if (store.scanMode === 'top') S.q = S.kw.trim();
         S.pick = false; render(); scan(); break;
       case 'mode': store.scanMode = el.dataset.v === 'deep' ? 'deep' : 'top'; save(); render(); break;
       case 'debug': copy(debugReport(), 'Debug report copied'); break;
