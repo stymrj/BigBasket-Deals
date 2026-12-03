@@ -18,13 +18,13 @@ function browser(fetch, onDelay = () => {}, minDisc = 10) {
   const toasts = [];
   const noop = () => {};
   const scanner = src.slice(src.indexOf('  const $inr ='), src.indexOf('  // ───────────────────────── Filtering'));
-  const api = vm.runInNewContext(scanner + '; store.tg = { on: false }; ({ scan, stopScan, S })', {
+  const api = vm.runInNewContext('let retired = false;\n' + scanner + '; store.tg = { on: false }; ({ scan, stopScan, S })', {
     W: { fetch }, window: {}, AbortController, clearTimeout,
     setTimeout(fn, ms) {
       onDelay(ms);
       return setTimeout(fn, ms === 15000 ? ms : 0);
     },
-    localStorage: { getItem: () => JSON.stringify({ v: 4, groups: ['fresh'], minDisc, depth: 3 }), setItem: noop },
+    localStorage: { getItem: () => JSON.stringify({ v: 4, groups: ['fresh'], minDisc, depth: 3, scanMode: 'deep' }), setItem: noop },
     location: { hostname: 'www.bigbasket.com' },
     render: noop, scheduleRender: noop, recordPrices: noop, notify: noop,
     toast: msg => toasts.push(msg), ingest: items => items.forEach(p => api.S.products.set(p.id, p))
