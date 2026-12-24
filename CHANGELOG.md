@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.3.0 — 2026-12-24
+- Fixed: typing a product in the search box now searches BigBasket for it. Press Enter or the new Search button. Before, the box only filtered products a scan had already loaded, so it found nothing on a fresh panel.
+- Search results show every discount. The minimum-discount filter comes back when you change it or run a normal scan. If BigBasket's search returns nothing, Hunter checks every category for the words instead.
+- The scan dialog's product box runs the same search, and an empty result says why (blocked, no location, no match).
+- This store's bookmark contains the whole tool, so an installed bookmark has to be replaced with the one on the install page to get this version.
+
 ## Unreleased
 - Panel has its own BigBasket look: leaf-green header, yellow Scan button, green-topped cards. Light and dark themes both updated; features unchanged.
 
