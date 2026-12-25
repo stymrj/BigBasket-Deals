@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const BUILD = { version: '2.3.0' };
+  const BUILD = { version: '2.4.0' };
   const RELEASE_URL = 'https://satyamraj.in/BigBasket-Deals/';
   function isNewerVersion(candidate, current) {
     const valid = /^\d+\.\d+\.\d+$/;
@@ -135,7 +135,7 @@
     return out;
   }
   // Built-in self-test payload: a listing response with a child variant.
-  // The Self-test button in the sidebar runs extract() on this and reports the count.
+  // The Self-test button in Tools runs extract() on this and reports the count.
   const SELFTEST = {"tabs": [{"product_info": {"products": [{"id": 101, "desc": "Self-Test Atta", "w": "1 kg", "pricing": {"discount": {"mrp": 240, "prim_price": {"sp": 120}}}, "brand": {"name": "TestBrand"}, "images": [{"s": "https://example.com/a.jpg"}], "absolute_url": "/pd/101", "availability": {"is_available": true, "avail_status": "001"}}, {"id": 102, "desc": "Self-Test Rice", "w": "5 kg", "pricing": {"discount": {"mrp": 400, "prim_price": {"sp": 199}}}, "images": [{"s": "https://example.com/b.jpg"}], "absolute_url": "/pd/102", "availability": {"is_available": true, "avail_status": "001"}, "children": [{"id": 103, "desc": "Self-Test Rice", "w": "1 kg", "pricing": {"discount": {"mrp": 90, "prim_price": {"sp": 45}}}, "images": [{"s": "https://example.com/c.jpg"}], "absolute_url": "/pd/103", "availability": {"is_available": true, "avail_status": "001"}}]}]}}]};
   function selfTest() {
     const items = extract(SELFTEST, 'Self-test');
@@ -723,6 +723,14 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
 header{background:var(--hbg);color:var(--htx);border-bottom:0;box-shadow:0 2px 8px rgba(0,0,0,.14)}header .logo small,header .flag{color:var(--hmt)}header .flag{background:var(--hib)}header .logo .mk{background:var(--mk);color:var(--mkt)}header .ib,header .hb{background:var(--hib);color:var(--htx);border-color:transparent}header .ib:hover,header .hb:hover{background:var(--hib);filter:brightness(1.15)}header .search input{background:#fff;color:#111;border-color:transparent}header .search input:focus{background:#fff;border-color:var(--hsb)}header .sb{background:var(--hsb);color:var(--hsbt)}header .dot{box-shadow:none}
 .card{border-radius:10px;border-top:3px solid #84c225}.btn,.sb{border-radius:8px}
 header .search input::placeholder{color:#5f6368;opacity:1}
+/* Tools: a pop-up, never a sidebar */
+.app.dark{color-scheme:dark}
+aside{position:absolute;z-index:6;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 24px));max-height:calc(100% - 32px);padding:18px 20px 24px;gap:16px;border:0;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.3);transition:none;visibility:hidden;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+aside.open{transform:translate(-50%,-50%);visibility:visible;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+aside>*{flex:none}.scrim.side{display:block;z-index:5}
+aside>.toolhead,aside>.sidehead{position:sticky;top:-18px;z-index:1;margin:-18px -20px 0;padding:16px 20px 8px;background:var(--sf)}
+.toolhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.toolhead h3{font-size:18px}
+@media(max-width:900px){aside,aside.open{left:0;top:auto;bottom:0;transform:none;width:100%;max-height:88%;border-radius:20px 20px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
 `;
   root.innerHTML = '<style>' + CSS + '</style><div class="app" id="app"></div>';
   const app = root.getElementById('app');
@@ -786,8 +794,8 @@ header .search input::placeholder{color:#5f6368;opacity:1}
  <div class="pf"><button class="btn ghost" data-act="tgtest">${ic('send', 16)}Send test</button><button class="btn" data-act="tgclose">Done</button></div></div>`;
   }
   function sidebar() {
-    return `<aside class="${sideOpen ? 'open' : ''}">
- <div class="settings-title"><h3>Tools &amp; settings</h3><button class="ib" data-act="side" aria-label="Close settings">${ic('x', 18)}</button></div>
+    return `<aside class="${sideOpen ? 'open' : ''}" role="dialog" aria-label="Tools and settings">
+ <div class="toolhead"><h3>Tools</h3><button class="ib soft" data-act="side" aria-label="Close tools">${ic('x', 18)}</button></div>
  <div class="mob"><button class="chip" data-act="theme">${ic('moon', 14)}Theme</button><button class="chip" data-act="tgopen">${ic('send', 14)}Telegram ${store.tg.on && tgReady() ? 'on' : 'off'}</button></div>
  ${typeof captureUI === 'function' && !OFFSITE ? captureUI() : scanUI()}
  <div><h4>${ic('sliders', 15)}Fine-tune filters</h4>
@@ -971,7 +979,7 @@ header .search input::placeholder{color:#5f6368;opacity:1}
  <button class="hb tgb" data-act="tgopen" title="Telegram alerts">${ic('send', 16)}<span class="lb">Telegram</span><span class="dot ${store.tg.on && tgReady() ? 'on' : ''}"></span></button>
  <button class="ib" data-act="theme" title="${dark ? 'Light' : 'Dark'} mode">${ic(dark ? 'sun' : 'moon')}</button>
  <button class="hb" data-act="panel" title="Shopping list" aria-label="Shopping list (${count} ${count === 1 ? 'item' : 'items'})">${ic('bag')}<span class="lb">List</span>${count ? `<span class="n">${count}</span>` : ''}</button>
- <button class="ib" data-act="side" title="Tools and settings" aria-expanded="${sideOpen}">${ic('sliders', 17)}</button>
+ <button class="hb" data-act="side" aria-label="Tools and settings" aria-expanded="${sideOpen}">${ic('sliders', 16)}<span class="lb">Tools</span></button>
  <button class="ib" data-act="close" title="Close (Esc)">${ic('x')}</button>${S.scanning ? `<div class="prog" style="width:${pct}%"></div>` : ''}</header>
  ${updateVersion ? `<div class="update-banner"><span role="status">Update available v${esc(updateVersion)}</span><button class="btn ghost" data-act="update">Reload</button></div>` : ''}
  <div class="body">${sideOpen ? '<div class="scrim side" data-act="side"></div>' : ''}${sidebar()}${mainView()}</div>${S.panel ? '<div class="scrim" data-act="closepanel"></div>' : ''}${drawer()}${S.pick ? pickerUI() : ''}${S.tgm ? tgModal() : ''}<div class="toast" id="toast"></div>`;
@@ -1117,8 +1125,8 @@ header .search input::placeholder{color:#5f6368;opacity:1}
       case 'close': api.hide(); break;
       case 'update': void reloadBuild(); break;
       case 'theme': store.theme = app.classList.contains('dark') ? 'light' : 'dark'; save(); render(); break;
-      case 'side': sideOpen = !sideOpen; render(); break;
-      case 'panel': S.panel = !S.panel; render(); break;
+      case 'side': sideOpen = !sideOpen; render(); root.querySelector(sideOpen ? 'aside [data-act=side]' : 'header [data-act=side]')?.focus({ preventScroll: true }); break;
+      case 'panel': sideOpen = false; S.panel = !S.panel; render(); break;
       case 'closepanel': S.panel = false; render(); break;
       case 'grp': store.groups = store.groups.includes(id) ? store.groups.filter(x => x !== id) : store.groups.concat(id); save(); render(); break;
       case 'all': store.groups = GROUPS.map(g => g.id); save(); render(); break;
@@ -1152,7 +1160,7 @@ header .search input::placeholder{color:#5f6368;opacity:1}
         save(); render(); break;
       case 'tab': S.tab = el.dataset.v; if (S.tab !== 'all') S.drillCat = ''; S.shown = 60; render(); { const m = root.getElementById('main'); if (m) m.scrollTop = 0; } break;
       case 'seeall': S.tab = 'all'; S.drillCat = id; S.shown = 60; render(); { const m = root.getElementById('main'); if (m) m.scrollTop = 0; } break;
-      case 'hide': store.hidden.push(id); save(); render(); toast('Hidden — undo via Data › Unhide'); break;
+      case 'hide': store.hidden.push(id); save(); render(); toast('Hidden — undo via Tools › Unhide'); break;
       case 'unhide': store.hidden = []; save(); render(); break;
       case 'add': store.list[id] = (store.list[id] || 0) + 1; { const p = S.products.get(id); if (p) store._cache[id] = p; } save(); render(); break;
       case 'inc': store.list[id]++; save(); render(); break;
@@ -1171,7 +1179,7 @@ header .search input::placeholder{color:#5f6368;opacity:1}
     if (host.style.display === 'none') return;
     const typing = root.activeElement && /INPUT|SELECT/.test(root.activeElement.tagName);
     if (e.key === 'Escape' && (S.pick || S.tgm || sideOpen)) { S.pick = false; S.tgm = false; sideOpen = false; render(); }
-    else if (e.key === 'Escape') { if (S.panel) { S.panel = false; render(); } else if (typing) root.activeElement.blur(); else api.hide(); }
+    else if (e.key === 'Escape') { if (S.panel || sideOpen) { S.panel = false; sideOpen = false; render(); } else if (typing) root.activeElement.blur(); else api.hide(); }
     else if (!typing && !e.metaKey && !e.ctrlKey) {
       if (e.key === '/') { e.preventDefault(); const i = root.querySelector('[data-in=q]'); i && i.focus(); }
       else if (e.key.toLowerCase() === 's') S.scanning ? stopScan() : openPicker();

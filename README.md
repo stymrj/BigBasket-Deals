@@ -15,7 +15,7 @@ Scans the BigBasket categories you pick through its listing API and shows the bi
 - **One tracker per session:** the `x-tracker` header used to be a fresh random id on every request; it is now one stable id per browser session.
 - **Slower, steadier pace:** 2–2.5 seconds between listing requests (was under 2s), to stay under the rate limit that returns 403.
 - **Empty-state diagnostics:** a scan that finds nothing now says why — blocked (403), signed out, rate-limited, or categories that returned no products — instead of a blank page.
-- **Self-test button:** the sidebar has a Self-test that runs the parser on a built-in sample listing payload and reports PASS/FAIL. Run it any time the results look wrong.
+- **Self-test button:** Tools has a Self-test that runs the parser on a built-in sample listing payload and reports PASS/FAIL. Run it any time the results look wrong.
 - **7 new category slugs:** Dry Fruits, Chocolates & Candies, Skin Care, Hair Care, Bath & Hand Wash, Diapers & Wipes, Detergents & Dishwash — 21 slugs in total.
 - **Product search:** type a product or brand and press Enter to search BigBasket itself, at any discount.
 - **Multi-keyword search:** comma separates OR groups, spaces inside a group are AND — `atta, rice` finds either; `atta 1kg` needs both words.
@@ -42,7 +42,7 @@ Scans the BigBasket categories you pick through its listing API and shows the bi
 - Unit price (per kg, litre or piece) with sorting within each unit, so weights and volumes are ranked separately
 - Quick discount thresholds, plus one-tap filters for ₹100+ savings, price drops and lowest-ever prices
 - A setup checklist on first open, plus a "Why 0 results" box after an empty scan
-- Self-test button in the sidebar: parses a built-in sample payload and reports PASS/FAIL
+- Self-test button in Tools: parses a built-in sample payload and reports PASS/FAIL
 - Stock filter: in stock (default), out of stock, or any stock
 - Keyboard shortcuts: `/` search, `S` scan (or stop a running scan), `Esc` close
 - Filter the scanned catalogue by category, brand, pack size, comparable unit, price band and stock. Open Tools and settings for a custom price cap, discount threshold and saved-only filter.
@@ -67,7 +67,7 @@ Scans the BigBasket categories you pick through its listing API and shows the bi
 1. Open bigbasket.com and click the bookmark (or the Deals button).
 2. Press **Scan**, pick categories, and set pages per category (1–5).
 3. Browse Best deals, All deals, or Saved. Heart items to track them, add them to the shopping list, or export CSV/JSON.
-4. If a scan returns nothing, read the **Why 0 results** box — it names the cause. If results look wrong, press **Self-test** in the sidebar: it parses a built-in sample and reports PASS/FAIL. Shortcuts: `/` search, `S` scan, `Esc` close.
+4. If a scan returns nothing, read the **Why 0 results** box — it names the cause. If results look wrong, press **Self-test** in Tools: it parses a built-in sample and reports PASS/FAIL. Shortcuts: `/` search, `S` scan, `Esc` close.
 
 ## Telegram alerts
 
