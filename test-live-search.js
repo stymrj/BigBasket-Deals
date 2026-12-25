@@ -40,6 +40,22 @@ check('a search during a scan explains itself', !env.scans.length && env.toasts.
 env = { scans: [], toasts: [], offsite: true }; load(state(), env).searchStore('atta');
 check('a search away from the store explains itself', !env.scans.length && env.toasts.length === 1);
 
+// Auto search: the lists and the person's own words, each asked once.
+const af = src.indexOf('  // Auto search: Hunter runs a list'), at = src.indexOf('  // Scan options are a draft');
+if (af < 0 || at < af) throw new Error('auto search code not found in src/deals.js');
+const auto = (store, scanInfo = {}) => new Function('store', 'scanInfo', 'PLATFORM', src.slice(af, at) + '\nreturn { autoJobs, blocks, autoPageDone, autoJobDone, AUTO_LISTS, EMPTY_LIMIT };')(store, scanInfo, 'BigBasket');
+const all = auto({}), jobs = all.autoJobs(), second = all.AUTO_LISTS[1];
+check('auto search: every list is on at first, no search twice', all.AUTO_LISTS.length === 8 && jobs.length === new Set(jobs.map(j => j.q.toLowerCase())).size && jobs.length === all.AUTO_LISTS.reduce((n, l) => n + l[2].length, 0));
+check('auto search: own words come first, once, and only picked lists run', auto({ autoLists: [second[0]], autoWords: ' Zebra,  red   zebra , zebra,, ' }).autoJobs().map(j => j.q).join('|') === ['Zebra', 'red zebra', ...second[2]].join('|'));
+check('auto search: nothing picked means nothing to run', auto({ autoLists: [], autoWords: ' , ' }).autoJobs().length === 0);
+check('auto search: a refusal stops it, an empty answer does not', all.blocks('HTTP 403') && all.blocks('Search HTTP 429') && !all.blocks('') && !all.blocks('HTTP 404') && !all.blocks('HTTP 500'));
+let info = {}, queue = [1, 2]; const refusal = auto({ minDisc: 50 }, info);
+check('auto search: a refused page empties the queue and keeps the reason', refusal.autoPageDone({}, Object.assign([], { error: 'HTTP 403' }), queue) && !queue.length && /refused the request \(HTTP 403\)/.test(info.blocked));
+info = {}; queue = Array(20).fill(1); const dry = auto({ minDisc: 50 }, info);
+for (let i = 0; i < dry.EMPTY_LIMIT; i++) dry.autoJobDone({}, queue);
+check('auto search: gives up when nothing at all comes back', !queue.length && /delivery location/.test(info.blocked));
+check('auto search: a sorted page below the minimum discount is the last one', refusal.autoPageDone({ sorted: true }, [{ disc: 40 }], []) && !refusal.autoPageDone({ sorted: true }, [{ disc: 60 }], []) && !refusal.autoPageDone({ sorted: false }, [{ disc: 40 }], []));
+
 const wanted = ["job.search ? 'ps' : 'pc'", 'job.search ? job.q : job.slug'];
 check('the store request carries the typed words', wanted.every(w => src.includes(w)));
 check('the box is a form with a Search button', /<form class="search"/.test(src) && /type="submit" class="go"/.test(src));

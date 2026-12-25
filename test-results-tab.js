@@ -107,7 +107,7 @@ check('search: brand metadata matches without appearing in the title', matchQuer
 const prefs = { favs: [], hidden: [], stock: '', minDisc: 0, maxPrice: 0, sort: 'disc' };
 const filters = { products: new Map(), tab: 'best' };
 const { unitOf, filtered, SORTS } = new Function('store', 'S', 'byDisc',
-  src.match(/  const minDiscNow = .*\n  const searchActive = .*\n/)[0] + slice('  const UNITS = ', '  // ───────────────────────── UI', 'deal filters') + '\nreturn { unitOf, filtered, SORTS };'
+  src.match(/  const minDiscNow = .*\n  const (?:maxPriceNow|bandNow) = .*\n  const searchActive = .*\n/)[0] + slice('  const UNITS = ', '  // ───────────────────────── UI', 'deal filters') + '\nreturn { unitOf, filtered, SORTS };'
 )(prefs, filters, byDisc);
 const filterItems = extract({ products: [
   { id: 'a', name: 'Everyday Atta', brand: { name: 'Farm Fresh' }, w: '2 × 500 g', sp: 100, mrp: 200 },

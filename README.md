@@ -17,6 +17,8 @@ Scans the BigBasket categories you pick through its listing API and shows the bi
 - **Empty-state diagnostics:** a scan that finds nothing now says why — blocked (403), signed out, rate-limited, or categories that returned no products — instead of a blank page.
 - **Self-test button:** Tools has a Self-test that runs the parser on a built-in sample listing payload and reports PASS/FAIL. Run it any time the results look wrong.
 - **7 new category slugs:** Dry Fruits, Chocolates & Candies, Skin Care, Hair Care, Bath & Hand Wash, Diapers & Wipes, Detergents & Dishwash — 21 slugs in total.
+- Auto search: runs everyday searches and your own words by itself, biggest discounts first
+- Scan presets, discount, price and sort for every scan
 - **Product search:** type a product or brand and press Enter to search BigBasket itself, at any discount.
 - **Multi-keyword search:** comma separates OR groups, spaces inside a group are AND — `atta, rice` finds either; `atta 1kg` needs both words.
 - **JSON export** alongside CSV, from the same filtered list.
