@@ -5,6 +5,7 @@
 - New: scan options: one-tap presets (Grocery steals, Biggest discounts, Wider search), discount, price and sort. They are in the scan dialog and on the first screen, for Top discounts, Auto search and Deep scan.
 - A typed search now ignores the price filter as well as the minimum discount, unless you choose one for it in the scan dialog.
 - The scan dialog keeps its place when you tap an option.
+- The search box is wider, so its hint is no longer cut off.
 
 ## v2.4.0 — 2026-12-25
 - The sidebar is gone, so deals use the full width. Export, self-test and settings open in a pop-up from the new Tools button.

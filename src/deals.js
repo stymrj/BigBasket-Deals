@@ -594,7 +594,7 @@ header{display:flex;align-items:center;gap:10px;padding:0 24px;height:66px;flex:
 .seg.modes{display:flex}.seg.modes button{flex:1;padding:0 6px;white-space:nowrap;justify-content:center;height:36px}
 .scan-log summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mt);margin-top:8px}.scan-log div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:12px}.scan-log div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.scan-log div b{white-space:nowrap}.scan-log div small{flex-basis:100%;color:var(--hot)}.scan-log div.bad span{color:var(--hot)}
 .flag{font-size:10px;font-weight:800;background:var(--ac);color:var(--on);border-radius:4px;padding:0 6px;text-transform:uppercase}
-.search{flex:1;max-width:540px;min-width:140px;position:relative;display:flex;align-items:center}
+.search{flex:99;max-width:540px;min-width:140px;position:relative;display:flex;align-items:center}
 .search .i{position:absolute;left:12px;color:var(--mt);pointer-events:none}
 .search input{width:100%;height:38px;border:1px solid var(--bd);border-radius:7px;padding:0 35px 0 37px;background:var(--bg);outline:0;font-size:13px}
 .search input:focus{background:var(--sf);border-color:var(--pr)}
